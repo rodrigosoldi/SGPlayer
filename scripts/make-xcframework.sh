@@ -40,9 +40,14 @@ METAL_HEADER="$PROJECT_DIR/SGPlayer/Classes/Core/SGMetal/SGMetalShader_iOS.h"
 METAL_TMP="$OUT_DIR/metal-tmp"
 mkdir -p "$METAL_TMP"
 
-xcrun -sdk iphoneos        metal     -c "$METAL_SRC"          -o "$METAL_TMP/dev.air"
+# IMPORTANT: -mios-version-min força o target minimo do metallib.
+# Sem isso, o compilador usa a versao do SDK da maquina de build (ex.: iOS 26),
+# e o metallib resultante NAO carrega via newLibraryWithData: em iOS anteriores.
+METAL_MIN_IOS="17.0"
+
+xcrun -sdk iphoneos        metal     -c "$METAL_SRC" -mios-version-min=$METAL_MIN_IOS           -o "$METAL_TMP/dev.air"
 xcrun -sdk iphoneos        metallib     "$METAL_TMP/dev.air"  -o "$METAL_TMP/dev.metallib"
-xcrun -sdk iphonesimulator metal     -c "$METAL_SRC"          -o "$METAL_TMP/sim.air"
+xcrun -sdk iphonesimulator metal     -c "$METAL_SRC" -mios-simulator-version-min=$METAL_MIN_IOS -o "$METAL_TMP/sim.air"
 xcrun -sdk iphonesimulator metallib     "$METAL_TMP/sim.air"  -o "$METAL_TMP/sim.metallib"
 
 emit_byte_array() {

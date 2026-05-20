@@ -36,7 +36,11 @@
 {
     if (self = [super init]) {
         self.device = device;
-        self.library = [device newLibraryWithData:dispatch_data_create(metallib, sizeof(metallib), dispatch_get_global_queue(0, 0), ^{}) error:NULL];
+        NSError *libraryError = nil;
+        self.library = [device newLibraryWithData:dispatch_data_create(metallib, sizeof(metallib), dispatch_get_global_queue(0, 0), ^{}) error:&libraryError];
+        if (!self.library) {
+            NSLog(@"[SGPlayer] Falha ao carregar metallib (verifique o target minimo do shader): %@", libraryError);
+        }
     }
     return self;
 }
